@@ -1,0 +1,21 @@
+{
+  "name": "esof401-url-shortener",
+  "version": "1.0.0",
+  "description": "Small URL shortener used to practise packaging, CI/CD and observability (ESOF401 final assignment)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "node --check src/server.js && node --check src/app.js && node --check src/logger.js && node --check src/metrics.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Mohamad Al Saleh",
+  "license": "MIT",
+  "dependencies": {
+    "@prometheus-io/client": "^0.16.1",
+    "express": "^5.1.0"
+  }
+}

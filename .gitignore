@@ -1,0 +1,10 @@
+# Installed libraries: recreated by `npm ci`, never committed
+node_modules/
+
+# Secrets and local settings: never committed
+.env
+*.env
+
+# OS and editor files
+.DS_Store
+.vscode/

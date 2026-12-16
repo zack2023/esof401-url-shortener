@@ -1,0 +1,49 @@
+# URL Shortener: Package, Deploy and Observe
+
+**ESOF401 Software Deployment and Maintenance, Final Assignment (2026-27)**
+Mohamad Al Saleh · 20232022876 · İstanbul Nişantaşı University
+
+A small URL shortener written in Node.js + Express. The app is deliberately small; the point of the
+project is packaging it, deploying it automatically and making it observable.
+
+## Endpoints
+
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/api/shorten` | Body `{"url": "https://..."}`. Returns a 6-character code and the short link (`201`), or `400` for an invalid URL |
+| `GET` | `/r/:code` | Redirects (`302`) to the original URL, or `404` if the code is unknown |
+| `GET` | `/api/links` | Lists every short link and how many times it was used |
+| `GET` | `/api/simulate?delayMs=800&fail=true` | Demo endpoint: a slow and/or failing request, to show errors and latency in the monitoring tools |
+| `GET` | `/health` | Health check: `{"status": "ok", ...}` |
+| `GET` | `/metrics` | Metrics in Prometheus format |
+
+Every request is logged as one JSON line with `level` (`info`, `warn`, `error`), `route`, `status`
+and `durationMs`.
+
+## Run it locally (without Docker)
+
+Needs Node.js 22 or newer.
+
+```bash
+npm ci          # install the exact library versions from package-lock.json
+npm test        # run the automated tests
+npm start       # start on http://localhost:3000
+```
+
+Try it:
+
+```bash
+curl -X POST localhost:3000/api/shorten -H 'Content-Type: application/json' -d '{"url":"https://example.com"}'
+curl -i localhost:3000/r/<code>
+curl localhost:3000/health
+```
+
+## Project layout
+
+```
+src/app.js       routes, request logging and metrics
+src/server.js    starts the server, handles shutdown
+src/logger.js    structured JSON logger
+src/metrics.js   Prometheus metrics (counter, histogram, gauge)
+test/            automated tests (node --test)
+```
