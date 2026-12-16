@@ -29,11 +29,30 @@ Needs Docker Engine with the Compose plugin (Docker Desktop, or on macOS `colima
 ```bash
 git clone https://github.com/zack2023/esof401-url-shortener.git
 cd esof401-url-shortener
+cp .env.example .env           # then edit .env and choose a Grafana admin password
 docker compose up -d --build   # build the image and start everything in the background
 docker compose ps              # the app should say "(healthy)"
+./scripts/traffic.sh           # optional: 1 minute of demo traffic (normal, slow and failing requests)
 ```
 
-Open <http://localhost:3000/health>. Stop everything with `docker compose down`.
+| What | Where |
+|---|---|
+| The app | <http://localhost:3000/health> |
+| Grafana dashboard (view without login; admin password from `.env`) | <http://localhost:3001> |
+| Prometheus (targets, alerts) | <http://localhost:9090/targets>, <http://localhost:9090/alerts> |
+
+Stop everything with `docker compose down` (add `-v` to also delete the stored metrics).
+
+## Monitoring (Prometheus + Grafana)
+
+- The app exposes `/metrics`: a request counter, a response-time histogram and a gauge of stored links.
+- `monitoring/prometheus/prometheus.yml` scrapes `app:3000/metrics` every 5 seconds.
+- `monitoring/prometheus/alerts.yml` has two alert rules: **AppDown** (app not reachable for 30 s) and
+  **HighErrorRate** (more than 5% of requests return 5xx for 1 minute).
+- Grafana is provisioned from files, so nothing has to be clicked: the Prometheus data source
+  (`monitoring/grafana/provisioning/`) and the dashboard (`monitoring/grafana/dashboards/url-shortener.json`)
+  with 7 panels: app up, links stored, error rate, total requests, requests per second, response time
+  (p95 and average) and errors by status code.
 
 ## CI/CD pipeline (GitHub Actions)
 

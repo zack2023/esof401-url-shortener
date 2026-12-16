@@ -1,7 +1,9 @@
 # Starts the whole system with one command:  docker compose up -d
-# Each entry under "services" is one container.
+# Each entry under "services" is one container. They share one Docker network,
+# so they can reach each other by service name (app, prometheus, grafana).
 
 services:
+  # ---- The application ------------------------------------------------------
   app:
     build: .                           # build the image from ./Dockerfile
     image: url-shortener:local
@@ -11,3 +13,46 @@ services:
     environment:
       STUDENT: "Mohamad Al Saleh 20232022876"   # shown in every log line
     restart: unless-stopped            # come back up if it crashes
+
+  # ---- Monitoring: Prometheus collects the numbers --------------------------
+  prometheus:
+    image: prom/prometheus:v3.17.0     # pinned version: same result on every machine
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d   # keep 7 days of data
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus    # keep the data when the container restarts
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  # ---- Monitoring: Grafana draws the dashboards -----------------------------
+  grafana:
+    image: grafana/grafana:13.4.0
+    container_name: grafana
+    environment:
+      # The admin password comes from the .env file, which is never committed.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Copy .env.example to .env and set a password}
+      # Anyone can VIEW dashboards without logging in; editing needs the admin login.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/url-shortener.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"                    # Grafana on http://localhost:3001 (3000 is the app)
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+# Named volumes: Docker-managed storage that survives `docker compose down`.
+volumes:
+  prometheus-data:
+  grafana-data:

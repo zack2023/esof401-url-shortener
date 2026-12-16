@@ -1,0 +1,11 @@
+# Tells Grafana to load every dashboard JSON file from /var/lib/grafana/dashboards.
+
+apiVersion: 1
+
+providers:
+  - name: url-shortener
+    folder: ESOF401
+    type: file
+    allowUiUpdates: true             # you may still edit it in the UI
+    options:
+      path: /var/lib/grafana/dashboards

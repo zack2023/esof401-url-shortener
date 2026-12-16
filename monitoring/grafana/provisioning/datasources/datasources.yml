@@ -1,0 +1,14 @@
+# Grafana reads this file at start-up and creates the data source automatically,
+# so nobody has to click through the UI after `docker compose up`.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy                    # Grafana's server talks to Prometheus (not the browser)
+    url: http://prometheus:9090      # service name from docker-compose.yml
+    isDefault: true
+    jsonData:
+      timeInterval: 5s               # same as Prometheus' scrape_interval

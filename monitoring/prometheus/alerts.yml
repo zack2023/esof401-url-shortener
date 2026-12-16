@@ -1,0 +1,30 @@
+# Alert rules. Prometheus checks these every evaluation_interval.
+# An alert is "pending" while the condition is true, and "firing" once it has
+# stayed true for the whole "for:" period.
+
+groups:
+  - name: url-shortener
+    rules:
+      # The app stopped answering Prometheus (container down or crashed).
+      - alert: AppDown
+        expr: up{job="url-shortener"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "URL shortener is down"
+          description: "Prometheus could not scrape the app for 30 seconds."
+
+      # More than 5% of requests failed with a 5xx error over the last minute.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[1m]))
+            /
+          sum(rate(http_requests_total{route!="/metrics"}[1m]))
+          > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of requests are failing"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last minute."
