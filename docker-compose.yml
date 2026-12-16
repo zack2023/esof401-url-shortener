@@ -50,9 +50,38 @@ services:
       - "3001:3000"                    # Grafana on http://localhost:3001 (3000 is the app)
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+
+  # ---- Logging: Loki stores the log lines -----------------------------------
+  loki:
+    image: grafana/loki:3.7.11
+    container_name: loki
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+
+  # ---- Logging: Alloy reads the app's logs from Docker and sends them to Loki
+  alloy:
+    image: grafana/alloy:v1.23.0
+    container_name: alloy
+    command: run /etc/alloy/config.alloy --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read-only access to Docker, so Alloy can find containers and read their logs.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "12345:12345"                  # Alloy's own UI: shows the pipeline and its health
+    depends_on:
+      - loki
     restart: unless-stopped
 
 # Named volumes: Docker-managed storage that survives `docker compose down`.
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:

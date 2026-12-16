@@ -1,0 +1,43 @@
+# Grafana Loki: stores the app's log lines and lets Grafana search them.
+# Single-process ("monolithic") setup that keeps everything on local disk:
+# enough for one small app.
+
+auth_enabled: false             # one user only, no login between Alloy/Grafana and Loki
+
+server:
+  http_listen_port: 3100        # Alloy pushes logs here, Grafana queries here
+
+common:
+  path_prefix: /loki            # inside the container; a Docker volume is mounted here
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1         # one copy: we run a single Loki
+  ring:
+    kvstore:
+      store: inmemory
+  instance_addr: 127.0.0.1
+
+# How logs are indexed on disk. Loki indexes only the LABELS (e.g. service, level),
+# not the full text, which is why it is much lighter than Elasticsearch.
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: 168h        # keep logs for 7 days
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true       # actually delete logs older than retention_period
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false      # do not send usage statistics to Grafana Labs

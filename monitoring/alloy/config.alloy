@@ -1,0 +1,55 @@
+// Grafana Alloy: the log collector.
+// It reads the app container's output (the JSON log lines) through the
+// Docker socket, turns the "level" field into a label, and sends the lines to Loki.
+// Pipeline:  find containers -> keep our app -> read logs -> parse JSON -> send to Loki
+
+// 1. Ask Docker which containers are running.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// 2. Keep only our app's container and name it with readable labels.
+discovery.relabel "app" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/url-shortener"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// 3. Read the log lines of the containers that are left.
+loki.source.docker "app" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.app.output
+  labels     = { service = "url-shortener" }
+  forward_to = [loki.process.json.receiver]
+}
+
+// 4. Every line is JSON: read its "level" field and make it a label,
+//    so Grafana can filter by level quickly (level="error").
+loki.process "json" {
+  stage.json {
+    expressions = { level = "level" }
+  }
+
+  stage.labels {
+    values = { level = "" }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+// 5. Send the lines to Loki ("loki" is its service name in docker-compose.yml).
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

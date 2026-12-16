@@ -12,3 +12,9 @@ datasources:
     isDefault: true
     jsonData:
       timeInterval: 5s               # same as Prometheus' scrape_interval
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100            # service name from docker-compose.yml
