@@ -20,6 +20,19 @@ project is packaging it, deploying it automatically and making it observable.
 Every request is logged as one JSON line with `level` (`info`, `warn`, `error`), `route`, `status`
 and `durationMs`.
 
+## Run it with Docker (recommended)
+
+Needs Docker Engine with the Compose plugin (Docker Desktop, or on macOS `colima start`).
+
+```bash
+git clone https://github.com/zack2023/esof401-url-shortener.git
+cd esof401-url-shortener
+docker compose up -d --build   # build the image and start everything in the background
+docker compose ps              # the app should say "(healthy)"
+```
+
+Open <http://localhost:3000/health>. Stop everything with `docker compose down`.
+
 ## Run it locally (without Docker)
 
 Needs Node.js 22 or newer.

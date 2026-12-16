@@ -1,0 +1,13 @@
+# Starts the whole system with one command:  docker compose up -d
+# Each entry under "services" is one container.
+
+services:
+  app:
+    build: .                           # build the image from ./Dockerfile
+    image: url-shortener:local
+    container_name: url-shortener
+    ports:
+      - "3000:3000"                    # <port on your computer>:<port in the container>
+    environment:
+      STUDENT: "Mohamad Al Saleh 20232022876"   # shown in every log line
+    restart: unless-stopped            # come back up if it crashes

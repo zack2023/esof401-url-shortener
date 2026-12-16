@@ -1,0 +1,9 @@
+# Files Docker must NOT copy into the image (smaller, faster, no secrets).
+node_modules
+.git
+.github
+test
+*.md
+.env
+*.env
+.DS_Store
