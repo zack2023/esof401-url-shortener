@@ -52,7 +52,7 @@ Stop everything with `docker compose down` (add `-v` to also delete the stored m
 - Grafana is provisioned from files, so nothing has to be clicked: the Prometheus data source
   (`monitoring/grafana/provisioning/`) and the dashboard (`monitoring/grafana/dashboards/url-shortener.json`)
   with 7 panels: app up, links stored, error rate, total requests, requests per second, response time
-  (p95 and average) and errors by status code.
+  (p99, p95 and average) and errors by status code.
 
 ## CI/CD pipeline (GitHub Actions)
 

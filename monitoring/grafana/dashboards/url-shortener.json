@@ -30,7 +30,8 @@
       "title": "Short links stored",
       "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "refId": "A", "expr": "shortener_links_stored" }]
+      "targets": [{ "refId": "A", "expr": "shortener_links_stored" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "fixed", "fixedColor": "blue" } } }
     },
     {
       "id": 3,
@@ -62,7 +63,7 @@
       "targets": [
         { "refId": "A", "expr": "sum(increase(http_requests_total{route!~\"/metrics|/health\"}[15m]))" }
       ],
-      "fieldConfig": { "defaults": { "decimals": 0 } }
+      "fieldConfig": { "defaults": { "decimals": 0, "color": { "mode": "fixed", "fixedColor": "blue" } } }
     },
     {
       "id": 5,
@@ -82,10 +83,15 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Response time (p95 and average)",
+      "title": "Response time (p99, p95 and average)",
       "gridPos": { "x": 12, "y": 4, "w": 12, "h": 9 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/health\"}[1m])))",
+          "legendFormat": "p99"
+        },
         {
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/health\"}[1m])))",
