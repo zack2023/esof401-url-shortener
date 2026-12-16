@@ -1,5 +1,7 @@
 # URL Shortener: Package, Deploy and Observe
 
+[![CI/CD](https://github.com/zack2023/esof401-url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/zack2023/esof401-url-shortener/actions/workflows/ci.yml)
+
 **ESOF401 Software Deployment and Maintenance, Final Assignment (2026-27)**
 Mohamad Al Saleh · 20232022876 · İstanbul Nişantaşı University
 
@@ -32,6 +34,18 @@ docker compose ps              # the app should say "(healthy)"
 ```
 
 Open <http://localhost:3000/health>. Stop everything with `docker compose down`.
+
+## CI/CD pipeline (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on every push to `main`, in three stages that each wait for the one before:
+
+1. **build**: `npm ci` and a syntax check of every source file
+2. **test**: the automated tests (`npm test`)
+3. **package**: builds the Docker image, starts it and checks `/health` (smoke test), then pushes it
+   to GitHub Container Registry as `ghcr.io/zack2023/esof401-url-shortener:latest`
+
+The registry login uses the temporary `GITHUB_TOKEN` of each run; no password is stored in the repository.
+Runs: <https://github.com/zack2023/esof401-url-shortener/actions>
 
 ## Run it locally (without Docker)
 
