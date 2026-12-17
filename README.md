@@ -8,6 +8,10 @@ Mohamad Al Saleh · 20232022876 · İstanbul Nişantaşı University
 A small URL shortener written in Node.js + Express. The app is deliberately small; the point of the
 project is packaging it, deploying it automatically and making it observable.
 
+![Architecture](docs/architecture.png)
+
+The diagram source is `docs/architecture.html`; the screenshots used in the report are in `docs/screenshots/`.
+
 ## Endpoints
 
 | Method | Path | What it does |
