@@ -2,7 +2,7 @@
 # GitHub runs this on its own servers every time code is pushed to main
 # (and on pull requests). Each "job" runs on a fresh Ubuntu machine.
 
-name: CI/CD
+name: CI/CD – Mohamad Al Saleh (20232022876)
 
 on:
   push:
