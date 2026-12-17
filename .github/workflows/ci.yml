@@ -93,3 +93,11 @@ jobs:
       - name: Push image to GitHub Container Registry
         if: github.event_name != 'pull_request'
         run: docker push --all-tags ${{ env.IMAGE }}
+
+      # A short summary on the run page: who built it and which image tags came out.
+      - name: Write run summary
+        if: always()
+        run: |
+          echo "### ESOF401 – Mohamad Al Saleh (20232022876)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Image tags:" >> "$GITHUB_STEP_SUMMARY"
+          echo '${{ steps.meta.outputs.tags }}' | sed 's/^/- `/; s/$/`/' >> "$GITHUB_STEP_SUMMARY"
